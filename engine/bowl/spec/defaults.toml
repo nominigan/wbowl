@@ -1,0 +1,75 @@
+# Firm-wide assumptions, chosen once for all clients. A client file may
+# override any of them under [assumptions]. See ../SPEC.org.
+
+[assumptions]
+inflation        = 2.5           # % per year
+salary_real_growth = -1.0        # % per year above inflation, when the client file gives neither form (PLACEHOLDER)
+medical_inflation = 4.5          # % per year, for the retiree medical premium and out-of-pocket; the RMIP2 rate rose 4.4% a year 2018-2026 (SPD Table C.1 against the 2026 slide)
+heirs_tax_rate   = 30.0          # % on tax-deferred money left to heirs
+dividend_rate    = 1.8           # % of the stock holding paid as qualified dividends each year (Owl's default)
+surplus_to_second = 50           # % of any surplus deposited in the second person's taxable account
+tax_law_reverts  = 2099          # year the current federal brackets are assumed to end (Owl: yOBBBA)
+
+[assumptions.returns]            # % per year: a number is nominal, { real = x } is above inflation
+stocks  = { real = 7.0 }         # 7% above inflation; the nominal rate follows from the inflation assumption (decided 2026-09-29)
+bonds   = { real = 2.0 }         # decided 2026-10-02
+t_notes = { real = 1.5 }         # decided 2026-10-02
+cash    = { real = 0.0 }         # cash keeps pace with inflation
+
+[assumptions.index_options]      # Net Plan cash-balance options, nominal % per year
+# "real" options are given as a margin over inflation
+"Real-3%"          = { real = 3.0 }
+"S&P 500"          = { like = "stocks" }
+"US TIPS"          = { real = 1.5 }
+"US 3M T-Bill"     = { like = "cash" }
+"G/C Bond"         = { like = "bonds" }
+"Russell 2000"     = { like = "stocks" }
+"EAFE"             = { like = "stocks" }
+"Emerging Markets" = { like = "stocks" }
+"EMBI+"            = { like = "bonds" }
+"US ESG Equity"    = { like = "stocks" }
+"US ESG Fixed Income" = { like = "bonds" }
+"Euro LIBOR"       = { like = "cash" }
+
+[assumptions.cash_balance]
+admin_fee = 0.035                # % per year of the balance: 0.033-0.038% on every statement Nov 2025 to Sep 2026 (Q15v)
+payment_lag_days = 30            # days from the last day of service to payment of the lump sum (PLACEHOLDER, Q6v)
+
+[assumptions.payroll_tax]        # on outside wages (employee share); PLACEHOLDER values to confirm
+social_security_rate = 6.2       # % up to the wage base
+medicare_rate        = 1.45      # %
+wage_base            = 184500    # 2026; grows with inflation in the projection
+
+[assumptions.basis_recovery]
+years = 25                       # used when no calculator estimate gives the period (PLAN.org Q3, Q4)
+
+[nonresident]                    # rule set for years on a 1040NR (PLAN.org Q11, interim)
+dividend_rate     = 30.0
+capital_gain_rate = 30.0
+interest_taxed    = false
+rental            = "net_graduated"
+presence_test     = true         # after the G-4 ends, days in the US count toward tax residence (PLAN.org Q25, interim)
+presence_days     = 183
+
+# Estate tax, charged at the end of the plan on savings plus property less debt (2026 figures).
+# Brackets are [lower bound of the estate, marginal rate %]; the exemption is the first bound.
+# States without an estate tax are simply absent (Virginia repealed its tax in 2007). Maryland's
+# inheritance tax on non-lineal heirs and the estate taxes of other states are not covered.
+[estate_tax.federal]             # OBBBA exemption per person, indexed; portability doubles it for a couple
+exemption   = 15000000
+indexed     = true
+portability = true
+brackets    = [[15000000, 40.0]]
+
+[estate_tax.DC]                  # exemption indexed to CPI, no portability (DC Code 47-3702)
+exemption   = 4988400
+indexed     = true
+portability = false
+brackets    = [[4988400, 11.2], [5000000, 12.0], [6000000, 12.8], [7000000, 13.6], [8000000, 14.4], [9000000, 15.2], [10000000, 16.0]]
+nonresident_property = true      # DC real property of a non-resident is taxed on its share of the estate
+
+[estate_tax.MD]
+exemption   = 5000000
+indexed     = false
+portability = true
+brackets    = [[5000000, 16.0]]

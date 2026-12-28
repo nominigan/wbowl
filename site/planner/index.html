@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- GitHub Pages cannot set headers, so the policy is here: nothing is loaded from, or sent to,
+       anywhere but this site. (The worker is not covered by this tag; the tests check it.) -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Retirement planner for World Bank staff · Nominigan</title>
+  <meta name="description" content="A retirement planner for World Bank staff that runs entirely in your browser.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="planner.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="https://nominigan.com/" aria-label="Nominigan Financial Group">
+        <span class="wordmark">NOMINIGAN</span>
+        <span class="group">Financial Group</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap wide">
+      <p class="eyebrow">Retirement planner · World Bank Net Plan</p>
+      <h1>How much can you spend in retirement?</h1>
+      <p class="lede">Enter your figures and the planner works out the most you can spend each year,
+        and how to draw on your pension, cash balance and savings to get there.</p>
+      <p class="privacy">Everything runs on this computer, in your browser. Nothing you enter is sent
+        anywhere. Your figures are kept in this browser so you can come back to them;
+        <button type="button" class="link" id="clear">clear them</button> at any time.</p>
+      <p><button type="button" class="button quiet" id="example">Fill in example figures</button></p>
+
+      <form id="plan" novalidate>
+        <p id="problems" class="problems" role="alert" hidden></p>
+
+        <fieldset>
+          <legend>You</legend>
+          <p class="hint">The Bank staff member in the Net Plan.</p>
+          <div class="fields">
+            <label>Date of birth <input data-path="staff.date_of_birth" data-kind="date" type="date" required></label>
+            <label>Sex <select data-path="staff.sex" data-kind="choice">
+              <option value="">Choose</option><option value="F">Female</option><option value="M">Male</option></select></label>
+            <label>US status today <select data-path="staff.status" data-kind="choice" class="status">
+              <option value="citizen">US citizen</option><option value="resident">Green card holder</option>
+              <option value="g4">G-4 visa</option></select></label>
+            <label class="g4-only">Green card expected <input data-path="staff.green_card" data-kind="date" type="date"></label>
+            <label>Plan to age <input data-path="staff.plan_to_age" data-kind="number" inputmode="numeric" value="95"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Your Bank career</legend>
+          <div class="fields">
+            <label>Hire date <input data-path="staff.hire_date" data-kind="date" type="date"></label>
+            <label>Planned last day of service <input data-path="staff.separation" data-kind="date" type="date"></label>
+            <label>Net salary a year <input data-path="staff.net_salary" data-kind="money" inputmode="decimal"></label>
+            <label>Optional contribution <span class="unit">% of salary, 0 to 6</span>
+              <input data-path="staff.optional_pct" data-kind="number" inputmode="decimal" value="6"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Your cash balance</legend>
+          <p class="hint">From your latest Net Plan statement.</p>
+          <div class="fields">
+            <label>Statement date <input data-path="staff.statement_date" data-kind="date" type="date"></label>
+            <label>Bank contribution <input data-path="staff.cash_balance.bank" data-kind="money" inputmode="decimal"></label>
+            <label>Your mandatory contribution <input data-path="staff.cash_balance.mandatory" data-kind="money" inputmode="decimal"></label>
+            <label>Your optional contribution <input data-path="staff.cash_balance.optional" data-kind="money" inputmode="decimal"></label>
+            <label>Your additional contribution <input data-path="staff.cash_balance.additional" data-kind="money" inputmode="decimal" value="0"></label>
+            <label>Total earnings <input data-path="staff.cash_balance.earnings" data-kind="money" inputmode="decimal"></label>
+            <label>Invested in the S&amp;P 500 <span class="unit">%; the rest in Real-3%</span>
+              <input data-path="staff.sp500_pct" data-kind="number" inputmode="decimal" value="60"></label>
+            <label>Share turned into an annuity <span class="unit">% at separation</span>
+              <input data-path="staff.annuity_share" data-kind="number" inputmode="decimal" value="0"></label>
+            <label>Pension for a surviving spouse <select data-path="staff.survivor" data-kind="choice">
+              <option value="basic">Basic</option><option value="full">Full</option><option value="lump_sum">Lump sum</option></select></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Your spouse or partner</legend>
+          <label class="check"><input type="checkbox" id="has-spouse" checked> I am planning with a spouse or partner</label>
+          <div class="fields spouse-only">
+            <label>Date of birth <input data-path="spouse.date_of_birth" data-kind="date" type="date"></label>
+            <label>Sex <select data-path="spouse.sex" data-kind="choice">
+              <option value="">Choose</option><option value="F">Female</option><option value="M">Male</option></select></label>
+            <label>US status today <select data-path="spouse.status" data-kind="choice" class="status">
+              <option value="citizen">US citizen</option><option value="resident">Green card holder</option>
+              <option value="g4">G-4 visa</option></select></label>
+            <label class="g4-only">Green card expected <input data-path="spouse.green_card" data-kind="date" type="date"></label>
+            <label>Plan to age <input data-path="spouse.plan_to_age" data-kind="number" inputmode="numeric" value="95"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Social Security</legend>
+          <p class="hint">The monthly benefit at full retirement age, from your statement at ssa.gov; 0 if none.</p>
+          <div class="fields">
+            <label>Your monthly benefit <input data-path="staff.ss_pia" data-kind="money" inputmode="decimal" value="0"></label>
+            <label>You start at age <input data-path="staff.ss_claim_age" data-kind="number" inputmode="decimal" value="67"></label>
+            <label class="spouse-only">Spouse's monthly benefit <input data-path="spouse.ss_pia" data-kind="money" inputmode="decimal" value="0"></label>
+            <label class="spouse-only">Spouse starts at age <input data-path="spouse.ss_claim_age" data-kind="number" inputmode="decimal" value="67"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Savings outside the Bank</legend>
+          <div class="accounts">
+            <div class="account">
+              <h3>Taxable <span class="unit">brokerage, savings</span></h3>
+              <input type="hidden" data-path="accounts[0].type" data-kind="text" value="taxable">
+              <label>Balance <input data-path="accounts[0].balance" data-kind="money" inputmode="decimal" value="0"></label>
+              <label>Cost basis <input data-path="accounts[0].cost_basis" data-kind="money" inputmode="decimal"></label>
+              <label>In stocks <span class="unit">%</span> <input data-path="accounts[0].stocks_pct" data-kind="number" inputmode="decimal" value="60"></label>
+              <label class="spouse-only">Owner <select data-path="accounts[0].owner" data-kind="choice" class="owner">
+                <option value="staff">You</option><option value="spouse">Spouse</option></select></label>
+            </div>
+            <div class="account">
+              <h3>Tax-deferred <span class="unit">IRA, 401(k)</span></h3>
+              <input type="hidden" data-path="accounts[1].type" data-kind="text" value="ira">
+              <label>Balance <input data-path="accounts[1].balance" data-kind="money" inputmode="decimal" value="0"></label>
+              <label>In stocks <span class="unit">%</span> <input data-path="accounts[1].stocks_pct" data-kind="number" inputmode="decimal" value="60"></label>
+              <label class="spouse-only">Owner <select data-path="accounts[1].owner" data-kind="choice" class="owner">
+                <option value="staff">You</option><option value="spouse">Spouse</option></select></label>
+            </div>
+            <div class="account">
+              <h3>Roth <span class="unit">Roth IRA, Roth 401(k)</span></h3>
+              <input type="hidden" data-path="accounts[2].type" data-kind="text" value="roth">
+              <label>Balance <input data-path="accounts[2].balance" data-kind="money" inputmode="decimal" value="0"></label>
+              <label>In stocks <span class="unit">%</span> <input data-path="accounts[2].stocks_pct" data-kind="number" inputmode="decimal" value="60"></label>
+              <label class="spouse-only">Owner <select data-path="accounts[2].owner" data-kind="choice" class="owner">
+                <option value="staff">You</option><option value="spouse">Spouse</option></select></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Where you live and what you spend</legend>
+          <div class="fields">
+            <label>State <select data-path="state" data-kind="choice" id="state"><option value="">Choose</option></select></label>
+            <label>Spending a year now <span class="unit">everything but taxes</span>
+              <input data-path="spending.annual" data-kind="money" inputmode="decimal"></label>
+            <label class="spouse-only">Survivor's spending <span class="unit">% of the couple's</span>
+              <input data-path="spending.survivor_share" data-kind="number" inputmode="decimal" value="60"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>What to aim for</legend>
+          <div class="goal">
+            <label class="check"><input type="radio" name="objective" value="max_spending" checked>
+              The most I can spend each year, leaving at the end</label>
+            <input class="goal-amount" data-path="goal.legacy" data-kind="money" inputmode="decimal" value="0" aria-label="Amount to leave at the end">
+            <label class="check"><input type="radio" name="objective" value="max_legacy">
+              The most I can leave at the end, spending each year</label>
+            <input class="goal-amount" data-path="goal.spending_level" data-kind="money" inputmode="decimal" aria-label="Spending each year in retirement">
+          </div>
+          <label class="check"><input type="checkbox" data-path="roth_conversions" data-kind="bool" checked>
+            Consider converting tax-deferred savings to Roth</label>
+        </fieldset>
+
+        <p class="actions">
+          <button type="submit" class="button" id="solve" disabled>Starting the planner…</button>
+          <span id="status" class="small" aria-live="polite"></span>
+        </p>
+      </form>
+
+      <section id="results" hidden aria-live="polite">
+        <h2>Your plan</h2>
+        <p class="small" id="dollars">All amounts in today's dollars.</p>
+        <div class="tiles" id="tiles"></div>
+
+        <figure class="chart" id="chart-income">
+          <figcaption>Where the money comes from each year</figcaption>
+          <div class="legend"></div>
+          <div class="plot"></div>
+        </figure>
+
+        <figure class="chart" id="chart-savings">
+          <figcaption>Savings at the end of each year</figcaption>
+          <div class="legend"></div>
+          <div class="plot"></div>
+        </figure>
+
+        <details>
+          <summary>The plan year by year</summary>
+          <div class="table-wrap"><table id="years"></table></div>
+        </details>
+
+        <div id="notes-wrap" hidden>
+          <h3>Notes</h3>
+          <ul id="notes" class="small"></ul>
+        </div>
+        <p class="small" id="timing"></p>
+      </section>
+
+      <section class="fine">
+        <h2>About these figures</h2>
+        <p>The planner solves for the best plan under fixed assumptions: stocks earn 7% a year above
+          inflation, bonds 2%, inflation is 2.5%, and the tax law of 2026 continues. Markets will not
+          follow a straight line, and the law will change. The Bank pension is worked out from the
+          Net Plan rules, and all of it is taxed, which is a little cautious. Many things are left
+          out: moves between states, property and debts, one-off expenses, a spouse's wages.</p>
+        <p>This is general information, not advice for your circumstances.
+          <a href="https://nominigan.com/">Nominigan Financial Group</a> can work through your full
+          situation with you.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="footer-name">Nominigan Financial Group</p>
+      <p>Free software under the GPL. <a href="https://github.com/nominigan/wbowl">Source code</a></p>
+    </div>
+  </footer>
+  <div class="tooltip" id="tooltip" role="status" hidden></div>
+  <script type="module" src="planner.js"></script>
+</body>
+</html>

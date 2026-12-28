@@ -1,0 +1,171 @@
+# World Bank Group Staff Retirement Plan, Net Plan. Plan rules, versioned.
+# Sources are given per block. "TO VERIFY" marks interim values (PLAN.org).
+
+[plan]
+name       = "net"
+applies_to = "participants who joined on or after 1998-04-15"
+version    = "2026-10-24 draft 3"
+
+[contributions]                  # brochure; monthly statement
+bank_pct          = 10.0
+mandatory_pct     = 5.0
+optional_max_pct  = 6.0
+
+[defined_benefit]                # brochure p.6-7; checked against the Bank calculator
+accrual_pct       = 1.0
+max_years         = 35
+average_years     = 3            # highest consecutive three years (1,095 days)
+normal_age        = 62
+early_reduction_pct_per_year = 3.0
+cola_age_plus_service = 50       # inflation protection once age + years of service reach this, in payment or deferred (brochure p.20)
+min_pension_age   = 50           # decided 2026-09-29
+max_pension_age   = 69
+indexed           = "cpi"
+lump_sum_pct_per_year = 8.0
+eligibility       = { min_years = 10, or_rule_of = 60, rule_min_years = 5 }
+
+[cash_balance_annuity]           # AllSlides.pdf p.285-286
+indexed       = "cpi"
+requires      = "defined benefit taken as a pension"
+between_ages  = "completed_years"       # calculator run B3, 2026-10-23: 62 years 6 months gets the factor for 62 (Q7)
+[cash_balance_annuity.factor]    # annuity = balance / factor, by age on pension effective date
+50 = 20.952
+51 = 20.647
+52 = 20.337
+53 = 20.020
+54 = 19.695
+55 = 19.368
+56 = 19.036
+57 = 18.693
+58 = 18.342
+59 = 17.981
+60 = 17.613
+61 = 17.233
+62 = 16.846
+63 = 16.455
+64 = 16.058
+65 = 15.656
+66 = 15.252
+67 = 14.842
+68 = 14.427
+69 = 14.006
+
+[survivor]                       # AllSlides.pdf p.310-318; calculator runs E1-E4, 2026-10-23
+options = [ "basic", "full", "lump_sum" ]   # or any percentage between the basic and 100: the form takes one, the cost is pro rata
+checked_to_age_difference = 11   # the slides' tables stop at 10 years; the calculator continues the formulas at 11 (Q8v)
+# Verified 2026-10-23 against the calculator: the basic percentage at 56, 59, 60, 62, 63, 64 and 65; the
+# reduction for 100% at 62 (7.0%) and with the beneficiary 11 years younger (10.6%) or older (3.4%);
+# 75% costs half the 100% reduction (3.5%); the cash-balance annuity carries the same survivor percentage.
+
+# Basic survivor annuity, at no cost, as % of the pension at death.
+#   pct = 100 * 0.07 / (1 - c)
+#   c   = base + per_year_of_age * (age - 62) + s * per_year_of_difference * (difference - 5)
+#   s   = -1 if the participant is the older one, +1 if the younger; 0 within 5 years
+# Reproduces Table 2A (p.314) and Table 2B (p.315) to the printed decimal;
+# see netplan/tests/test_rules.py for the transcribed values.
+[survivor.basic]
+numerator = 0.07
+base      = 0.86
+per_year_of_difference = 0.006
+per_year_of_age_hired_before_2016 = 0.004
+per_year_of_age_hired_from_2016   = 0.0
+hire_cutoff = 2015-12-31
+
+# Reduction of the retiree's own pension, for life, to raise the survivor
+# annuity to 100% (p.317, p.318).
+#   pct = base - per_year_of_age * (age - 62) - s * per_year_of_difference * (difference - 5)
+[survivor.full_reduction]
+base = 7.0
+per_year_of_difference = 0.6
+per_year_of_age_hired_before_2016 = 0.4
+per_year_of_age_hired_from_2016   = 0.0
+# Percentages between basic and 100%, and their cost: TO VERIFY (Q8v).
+
+[survivor.lump_sum_death_benefit_pct]  # % of the annual pension at death, by age on pension effective date (p.312)
+50 = 430
+51 = 415
+52 = 400
+53 = 385
+54 = 370
+55 = 355
+56 = 340
+57 = 325
+58 = 310
+59 = 295
+60 = 280
+61 = 265
+62 = 250
+63 = 235
+64 = 220
+65 = 205
+66 = 190
+67 = 175
+# 68 and 69 are not on the slide; the tool continues the 15-point step and flags it.
+
+[k401]                           # the Bank Group 401(k) Savings Plan: Net Plan Brochure (rev. 2025-09) p.17-18; PLAN.org Q32
+max_pay_pct      = 50             # "Contribute 1%-50% of eligible pay"
+limit_year       = 2026           # IRS limits below are for this year; later years rise with inflation
+deferral_limit   = 24500          # 402(g), pre-tax and Roth together
+catch_up_50      = 8000           # age 50 and over
+catch_up_60_63   = 11250          # ages 60-63, in place of the one above
+staff_limit      = 72000          # all staff contributions across the Bank's plans, catch-ups excluded (415(c); $70,000 in 2025)
+
+[taxable_portion]                # AllSlides.pdf p.194-195, p.298
+basis = "nationality during years of service"
+[taxable_portion.non_citizen]    # G-4 or green card while in service
+defined_benefit = "deemed earnings"      # non-taxable a year = f x pension x annuity factor(age at start) x 12 / IRS months,
+                                           # f the contributions' share of a notional DB account, read off a calculator estimate (Q3)
+cash_balance    = "all earnings"
+[taxable_portion.citizen]
+defined_benefit = "entire"
+cash_balance    = "bank contributions and all earnings"
+[taxable_portion.non_resident_at_payment]
+pension  = "not taxable"
+lump_sum = "not taxable"
+[taxable_portion.citizen_during_service] # TO VERIFY (Q5v)
+cash_balance    = "bank credits made while a citizen are taxable"
+defined_benefit = "share of credited service as a citizen is fully taxable"
+
+[lump_sum]                       # decided 2026-09-29; SRP_LumpSumTax_FAQ.pdf
+contributions_to = "roth"
+earnings_to      = "ira"
+supplement_to    = "cash"
+grows_after_separation = true
+early_penalty = { pct = 10.0, if_separated_before_year_of_age = 55, and_paid_before_age = 59.5, and_not_rolled_over = true }
+
+[supplement.annuity]             # US_SRP_Annuity_Tax_ReformFAQs.pdf (Feb 2024)
+method  = "pro_rata_actual_tax"
+federal_and_state = "separately"          # TO VERIFY (Q20)
+[supplement.salary_allowance]    # US citizens only: other staff pay no tax on Bank salary (Q2). Staff Rule 6.04 to verify
+method  = "pro_rata_actual_tax"
+[supplement.lump_sum]            # SRP_LumpSumTax_FAQ.pdf (Feb 2016); calibrated to the Tax Office estimator (Q1)
+method             = "target_replacement_income"
+replacement_pct    = 70.0
+filing_status      = "single"
+deductions         = "standard_plus"      # the standard deduction plus the extras below, fitted
+federal_extra_deduction = 6500            # "average deductions": fitted to nine estimator runs of 2026-10-23
+state_extra_deduction   = 1000            #   (Retirement/Estimations/2026-10-23/LumpSumTaXEstimate_*.pdf); the rates agree within 0.2 points
+nontaxable_reduction_divisor = 28.5       # the target is reduced by the non-taxable amount / this, a year (fitted;
+                                          #   300,000 lowers it by 10,500), not by the cash-balance annuity factor
+state_tax          = "on the state's own rules, separately"   # DC 6.64%, MD 7.46%, VA 4.96% on the same federal 16.25% (Q20)
+proportional       = true                 # the same rate on 1, 2 and 4 million taxable (run T2)
+taxable_if         = "citizen at separation, or paid in or after the second calendar year following separation"
+
+[retiree_medical]                # RMIP SPD 2018 App. C; AllSlides.pdf p.52, p.64-65
+plan            = "RMIP Plan 2"
+eligibility     = { min_age = 50, min_years = 5, age_plus_years = 60 }
+subsidy_pct_per_year_of_service = 4.0
+early_reduction_pct_per_year_under_62 = 3.0
+early_reduction_max_pct = 100.0           # the 2018 SPD example applies 30% at 52 (no cap); the 2026 seminar slide p.52 says
+                                          # "capped at 25%": which applies is open (Q10v); matters only below age 53 2/3
+max_subsidy_pct = 75.0
+cap_order       = "reduce_then_cap"       # SPD App. C example: 20 years at 52 -> 80% less 80% x 30% = 56%, then the 75% cap (Q10v)
+deductible_per_person     = 600
+out_of_pocket_max_per_person = 4000
+medicare_part_b_reimbursed = true          # Medicare FAQ (2018) Q3: full reimbursement of Part B for the retiree and spouse,
+medicare_surcharge_reimbursed = true       #   including IRMAA; the IRMAA FAQ (Nov 2024) gives the pension-portal procedure
+[retiree_medical.unsubsidized_monthly]    # effective 2026-01-01 (seminar slide p.52); the "Plan 2 Continuation" rate
+individual = 755                           # of SPD Table C.1 was 534 / 1,065 / 1,332 on 2018-01-01: 4.4% a year since,
+dual       = 1503                          #   against CPI of about 3.2%; defaults.toml medical_inflation = 4.5 matches
+family     = 1883
+as_of      = 2026-01-01

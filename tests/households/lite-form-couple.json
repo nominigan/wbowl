@@ -1,0 +1,65 @@
+{
+ "version": 1,
+ "state": "MD",
+ "staff": {
+  "date_of_birth": "1966-05-14",
+  "sex": "F",
+  "plan_to_age": 95,
+  "status": "citizen",
+  "hire_date": "1999-03-01",
+  "separation": "2029-05-31",
+  "net_salary": 190000,
+  "optional_pct": 6,
+  "statement_date": "2026-11-30",
+  "cash_balance": {
+   "bank": 260000,
+   "mandatory": 130000,
+   "optional": 90000,
+   "additional": 0,
+   "earnings": 870000
+  },
+  "sp500_pct": 60,
+  "annuity_share": 0,
+  "survivor": "basic",
+  "ss_pia": 1800,
+  "ss_claim_age": 67
+ },
+ "spouse": {
+  "date_of_birth": "1964-09-03",
+  "sex": "M",
+  "plan_to_age": 92,
+  "status": "citizen",
+  "ss_pia": 2600,
+  "ss_claim_age": 70
+ },
+ "accounts": [
+  {
+   "type": "taxable",
+   "owner": "spouse",
+   "balance": 250000,
+   "cost_basis": 180000,
+   "stocks_pct": 60
+  },
+  {
+   "type": "ira",
+   "owner": "spouse",
+   "balance": 380000,
+   "stocks_pct": 60
+  },
+  {
+   "type": "roth",
+   "owner": "staff",
+   "balance": 90000,
+   "stocks_pct": 80
+  }
+ ],
+ "spending": {
+  "annual": 150000,
+  "survivor_share": 60
+ },
+ "goal": {
+  "objective": "max_spending",
+  "legacy": 300000
+ },
+ "roth_conversions": true
+}

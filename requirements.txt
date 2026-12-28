@@ -1,0 +1,6 @@
+# The native environment (make venv). numpy, pandas and highspy are pinned to the versions in the
+# pinned Pyodide (tools/fetch_pyodide.py), so the native and WASM runs differ only in the platform.
+numpy==2.4.6
+pandas==3.0.2
+highspy==1.13.1
+pytest

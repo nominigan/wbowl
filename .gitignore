@@ -1,0 +1,8 @@
+# environments and caches
+.venv/
+__pycache__/
+.pytest_cache/
+# Pyodide is fetched by make pyodide (tools/fetch_pyodide.py), not kept in the repository
+site/pyodide/
+# the engine bundle the page loads (make bundle, tools/bundle.py)
+site/planner/engine.zip
