@@ -15,8 +15,10 @@ PORT   ?= 8000
 
 .PHONY: venv test expected pyodide bundle test-wasm serve check
 
-venv: .venv/bin/python
-.venv/bin/python: requirements.txt
+# A stamp file marks the environment as built: .venv/bin/python is a link into uv's own Python,
+# which touch would follow.
+venv: .venv/.built
+.venv/.built: requirements.txt
 	rm -rf .venv && uv venv -q --python 3.14 .venv
 	uv pip install -q --python .venv/bin/python -r requirements.txt
 	touch $@
