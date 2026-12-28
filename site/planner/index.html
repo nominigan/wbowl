@@ -27,7 +27,7 @@
   <main>
     <div class="wrap wide">
       <p class="eyebrow">Retirement planner · World Bank Net Plan</p>
-      <h1>How much can you spend in retirement?</h1>
+      <h1>Estimate and plan your Retirement options</h1>
       <p class="lede">Enter your figures and the planner works out the most you can spend each year,
         and how to draw on your pension, cash balance and savings to get there.</p>
       <p class="privacy">Everything runs on this computer, in your browser. Nothing you enter is sent
@@ -39,102 +39,109 @@
         <p id="problems" class="problems" role="alert" hidden></p>
 
         <fieldset>
+          <legend>Main Retirement Goal</legend>
+          <div class="goal">
+            <label class="check" data-info="max_spending"><input type="radio" name="objective" value="max_spending" checked>
+              The most I can spend each year, leaving at the end</label>
+            <input class="goal-amount" data-path="goal.legacy" data-kind="money" inputmode="decimal" value="0" aria-label="Amount to leave at the end">
+            <label class="check" data-info="max_legacy"><input type="radio" name="objective" value="max_legacy">
+              The most I can leave at the end, spending each year</label>
+            <input class="goal-amount" data-path="goal.spending_level" data-kind="money" inputmode="decimal" aria-label="Spending each year in retirement">
+          </div>
+          <label class="check" data-info="roth_conversions"><input type="checkbox" data-path="roth_conversions" data-kind="bool" checked>
+            Consider converting tax-deferred savings to Roth</label>
+        </fieldset>
+
+        <fieldset>
+          <legend data-info="optimize">Let the planner choose <span class="unit-inline">optional</span></legend>
+          <p class="hint">The planner can make a choice for you, or show alternatives side by side.
+            Each takes a little longer.</p>
+          <label class="check" data-info="choose_ss"><input type="checkbox" data-path="choose.ss_claim_age" data-kind="bool">
+            The best age to start Social Security, for each of you</label>
+          <div class="compare-row">
+            <label data-info="compare_dates">Also show leaving the Bank at
+              <select data-path="compare.ages" data-kind="choice" id="compare">
+                <option value="">No other dates</option>
+                <option value="62,65,67">62, 65 and 67</option>
+                <option value="60-67">Each age from 60 to 67</option>
+                <option value="near">A year or two earlier or later</option></select></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
           <legend>You</legend>
           <p class="hint">The Bank staff member in the Net Plan.</p>
           <div class="fields">
-            <label>Date of birth <input data-path="staff.date_of_birth" data-kind="date" type="date" required></label>
-            <label>Sex <select data-path="staff.sex" data-kind="choice">
+            <label data-info="date_of_birth">Date of birth <input data-path="staff.date_of_birth" data-kind="date" type="date" required></label>
+            <label data-info="sex">Sex <select data-path="staff.sex" data-kind="choice">
               <option value="">Choose</option><option value="F">Female</option><option value="M">Male</option></select></label>
-            <label>US status today <select data-path="staff.status" data-kind="choice" class="status">
+            <label data-info="status">US status today <select data-path="staff.status" data-kind="choice" class="status">
               <option value="citizen">US citizen</option><option value="resident">Green card holder</option>
               <option value="g4">G-4 visa</option></select></label>
-            <label class="g4-only">Green card expected <input data-path="staff.green_card" data-kind="date" type="date"></label>
-            <label>Plan to age <input data-path="staff.plan_to_age" data-kind="number" inputmode="numeric" value="95"></label>
+            <label data-info="green_card" class="g4-only">Green card expected <input data-path="staff.green_card" data-kind="date" type="date"></label>
+            <label data-info="plan_to_age">Plan to age <input data-path="staff.plan_to_age" data-kind="number" inputmode="numeric" value="95"></label>
           </div>
         </fieldset>
 
-        <fieldset>
-          <legend>Your Bank career</legend>
-          <div class="fields">
-            <label>Hire date <input data-path="staff.hire_date" data-kind="date" type="date"></label>
-            <label>Planned last day of service <input data-path="staff.separation" data-kind="date" type="date"></label>
-            <label>Net salary a year <input data-path="staff.net_salary" data-kind="money" inputmode="decimal"></label>
-            <label>Optional contribution <span class="unit">% of salary, 0 to 6</span>
-              <input data-path="staff.optional_pct" data-kind="number" inputmode="decimal" value="6"></label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Your cash balance</legend>
-          <p class="hint">From your latest Net Plan statement.</p>
-          <div class="fields">
-            <label>Statement date <input data-path="staff.statement_date" data-kind="date" type="date"></label>
-            <label>Bank contribution <input data-path="staff.cash_balance.bank" data-kind="money" inputmode="decimal"></label>
-            <label>Your mandatory contribution <input data-path="staff.cash_balance.mandatory" data-kind="money" inputmode="decimal"></label>
-            <label>Your optional contribution <input data-path="staff.cash_balance.optional" data-kind="money" inputmode="decimal"></label>
-            <label>Your additional contribution <input data-path="staff.cash_balance.additional" data-kind="money" inputmode="decimal" value="0"></label>
-            <label>Total earnings <input data-path="staff.cash_balance.earnings" data-kind="money" inputmode="decimal"></label>
-            <label>Invested in the S&amp;P 500 <span class="unit">%; the rest in Real-3%</span>
-              <input data-path="staff.sp500_pct" data-kind="number" inputmode="decimal" value="60"></label>
-            <label>Share turned into an annuity <span class="unit">% at separation</span>
-              <input data-path="staff.annuity_share" data-kind="number" inputmode="decimal" value="0"></label>
-            <label>Pension for a surviving spouse <select data-path="staff.survivor" data-kind="choice">
-              <option value="basic">Basic</option><option value="full">Full</option><option value="lump_sum">Lump sum</option></select></label>
-          </div>
-        </fieldset>
+        <div id="bank-staff" data-who="staff"></div>
 
         <fieldset>
           <legend>Your spouse or partner</legend>
-          <label class="check"><input type="checkbox" id="has-spouse" checked> I am planning with a spouse or partner</label>
+          <label class="check" data-info="has_spouse"><input type="checkbox" id="has-spouse" checked> I am planning with a spouse or partner</label>
           <div class="fields spouse-only">
-            <label>Date of birth <input data-path="spouse.date_of_birth" data-kind="date" type="date"></label>
-            <label>Sex <select data-path="spouse.sex" data-kind="choice">
+            <label data-info="date_of_birth">Date of birth <input data-path="spouse.date_of_birth" data-kind="date" type="date"></label>
+            <label data-info="sex">Sex <select data-path="spouse.sex" data-kind="choice">
               <option value="">Choose</option><option value="F">Female</option><option value="M">Male</option></select></label>
-            <label>US status today <select data-path="spouse.status" data-kind="choice" class="status">
+            <label data-info="status">US status today <select data-path="spouse.status" data-kind="choice" class="status">
               <option value="citizen">US citizen</option><option value="resident">Green card holder</option>
               <option value="g4">G-4 visa</option></select></label>
-            <label class="g4-only">Green card expected <input data-path="spouse.green_card" data-kind="date" type="date"></label>
-            <label>Plan to age <input data-path="spouse.plan_to_age" data-kind="number" inputmode="numeric" value="95"></label>
+            <label data-info="green_card" class="g4-only">Green card expected <input data-path="spouse.green_card" data-kind="date" type="date"></label>
+            <label data-info="plan_to_age">Plan to age <input data-path="spouse.plan_to_age" data-kind="number" inputmode="numeric" value="95"></label>
           </div>
+          <label class="check spouse-only" data-info="bank_staff"><input type="checkbox" data-path="spouse.bank_staff" data-kind="bool" id="spouse-bank">
+            My spouse or partner is World Bank staff too, in the Net Plan</label>
         </fieldset>
+
+        <div id="bank-spouse" data-who="spouse" class="spouse-only spouse-bank-only"></div>
 
         <fieldset>
           <legend>Social Security</legend>
-          <p class="hint">The monthly benefit at full retirement age, from your statement at ssa.gov; 0 if none.</p>
+          <p class="hint">The monthly benefit at full retirement age, from the statement at ssa.gov; 0 if none.</p>
           <div class="fields">
-            <label>Your monthly benefit <input data-path="staff.ss_pia" data-kind="money" inputmode="decimal" value="0"></label>
-            <label>You start at age <input data-path="staff.ss_claim_age" data-kind="number" inputmode="decimal" value="67"></label>
-            <label class="spouse-only">Spouse's monthly benefit <input data-path="spouse.ss_pia" data-kind="money" inputmode="decimal" value="0"></label>
-            <label class="spouse-only">Spouse starts at age <input data-path="spouse.ss_claim_age" data-kind="number" inputmode="decimal" value="67"></label>
+            <label data-info="ss_pia">Your monthly benefit <input data-path="staff.ss_pia" data-kind="money" inputmode="decimal" value="0"></label>
+            <label data-info="ss_claim_age">You start at age <input data-path="staff.ss_claim_age" data-kind="number" inputmode="decimal" value="67"></label>
+            <label data-info="ss_pia" class="spouse-only">Spouse's monthly benefit <input data-path="spouse.ss_pia" data-kind="money" inputmode="decimal" value="1,500"></label>
+            <label data-info="ss_claim_age" class="spouse-only">Spouse starts at age <input data-path="spouse.ss_claim_age" data-kind="number" inputmode="decimal" value="67"></label>
           </div>
         </fieldset>
 
         <fieldset>
-          <legend>Savings outside the Bank</legend>
+          <legend data-info="savings">Savings outside the Bank</legend>
           <div class="accounts">
             <div class="account">
-              <h3>Taxable <span class="unit">brokerage, savings</span></h3>
+              <h3 data-info="taxable">Taxable <span class="unit">brokerage, savings</span></h3>
               <input type="hidden" data-path="accounts[0].type" data-kind="text" value="taxable">
-              <label>Balance <input data-path="accounts[0].balance" data-kind="money" inputmode="decimal" value="0"></label>
-              <label>Cost basis <input data-path="accounts[0].cost_basis" data-kind="money" inputmode="decimal"></label>
-              <label>In stocks <span class="unit">%</span> <input data-path="accounts[0].stocks_pct" data-kind="number" inputmode="decimal" value="60"></label>
-              <label class="spouse-only">Owner <select data-path="accounts[0].owner" data-kind="choice" class="owner">
+              <label data-info="balance">Balance <input data-path="accounts[0].balance" data-kind="money" inputmode="decimal" value="0"></label>
+              <label data-info="stocks_pct">In stocks <span class="unit">%</span> <input data-path="accounts[0].stocks_pct" data-kind="number" inputmode="decimal" value="60"></label>
+              <label data-info="owner" class="spouse-only">Owner <select data-path="accounts[0].owner" data-kind="choice" class="owner">
                 <option value="staff">You</option><option value="spouse">Spouse</option></select></label>
+              <label data-info="cost_basis">Cost basis <span class="unit">empty if the same as the balance</span>
+                <input data-path="accounts[0].cost_basis" data-kind="money" inputmode="decimal"></label>
             </div>
             <div class="account">
-              <h3>Tax-deferred <span class="unit">IRA, 401(k)</span></h3>
+              <h3 data-info="ira">Tax-deferred <span class="unit">IRA, 401(k)</span></h3>
               <input type="hidden" data-path="accounts[1].type" data-kind="text" value="ira">
-              <label>Balance <input data-path="accounts[1].balance" data-kind="money" inputmode="decimal" value="0"></label>
-              <label>In stocks <span class="unit">%</span> <input data-path="accounts[1].stocks_pct" data-kind="number" inputmode="decimal" value="60"></label>
-              <label class="spouse-only">Owner <select data-path="accounts[1].owner" data-kind="choice" class="owner">
+              <label data-info="balance">Balance <input data-path="accounts[1].balance" data-kind="money" inputmode="decimal" value="0"></label>
+              <label data-info="stocks_pct">In stocks <span class="unit">%</span> <input data-path="accounts[1].stocks_pct" data-kind="number" inputmode="decimal" value="60"></label>
+              <label data-info="owner" class="spouse-only">Owner <select data-path="accounts[1].owner" data-kind="choice" class="owner">
                 <option value="staff">You</option><option value="spouse">Spouse</option></select></label>
             </div>
             <div class="account">
-              <h3>Roth <span class="unit">Roth IRA, Roth 401(k)</span></h3>
+              <h3 data-info="roth">Roth <span class="unit">Roth IRA, Roth 401(k)</span></h3>
               <input type="hidden" data-path="accounts[2].type" data-kind="text" value="roth">
-              <label>Balance <input data-path="accounts[2].balance" data-kind="money" inputmode="decimal" value="0"></label>
-              <label>In stocks <span class="unit">%</span> <input data-path="accounts[2].stocks_pct" data-kind="number" inputmode="decimal" value="60"></label>
-              <label class="spouse-only">Owner <select data-path="accounts[2].owner" data-kind="choice" class="owner">
+              <label data-info="balance">Balance <input data-path="accounts[2].balance" data-kind="money" inputmode="decimal" value="0"></label>
+              <label data-info="stocks_pct">In stocks <span class="unit">%</span> <input data-path="accounts[2].stocks_pct" data-kind="number" inputmode="decimal" value="60"></label>
+              <label data-info="owner" class="spouse-only">Owner <select data-path="accounts[2].owner" data-kind="choice" class="owner">
                 <option value="staff">You</option><option value="spouse">Spouse</option></select></label>
             </div>
           </div>
@@ -143,27 +150,14 @@
         <fieldset>
           <legend>Where you live and what you spend</legend>
           <div class="fields">
-            <label>State <select data-path="state" data-kind="choice" id="state"><option value="">Choose</option></select></label>
-            <label>Spending a year now <span class="unit">everything but taxes</span>
+            <label data-info="state">State <select data-path="state" data-kind="choice" id="state"><option value="">Choose</option></select></label>
+            <label data-info="spending">Spending a year now <span class="unit">everything but taxes</span>
               <input data-path="spending.annual" data-kind="money" inputmode="decimal"></label>
-            <label class="spouse-only">Survivor's spending <span class="unit">% of the couple's</span>
+            <label data-info="survivor_share" class="spouse-only">Survivor's spending <span class="unit">% of the couple's</span>
               <input data-path="spending.survivor_share" data-kind="number" inputmode="decimal" value="60"></label>
           </div>
         </fieldset>
 
-        <fieldset>
-          <legend>What to aim for</legend>
-          <div class="goal">
-            <label class="check"><input type="radio" name="objective" value="max_spending" checked>
-              The most I can spend each year, leaving at the end</label>
-            <input class="goal-amount" data-path="goal.legacy" data-kind="money" inputmode="decimal" value="0" aria-label="Amount to leave at the end">
-            <label class="check"><input type="radio" name="objective" value="max_legacy">
-              The most I can leave at the end, spending each year</label>
-            <input class="goal-amount" data-path="goal.spending_level" data-kind="money" inputmode="decimal" aria-label="Spending each year in retirement">
-          </div>
-          <label class="check"><input type="checkbox" data-path="roth_conversions" data-kind="bool" checked>
-            Consider converting tax-deferred savings to Roth</label>
-        </fieldset>
 
         <p class="actions">
           <button type="submit" class="button" id="solve" disabled>Starting the planner…</button>
@@ -171,10 +165,58 @@
         </p>
       </form>
 
+      <!-- A Bank staff member's career and cash balance; planner.js makes one for you and one for a
+           spouse who is Bank staff too, putting "staff." or "spouse." in place of WHO. -->
+      <template id="bank-template">
+        <fieldset>
+          <legend><span class="who-your">Your</span> Bank career</legend>
+          <div class="fields">
+            <label data-info="hire_date">Hire date <input data-path="WHO.hire_date" data-kind="date" type="date"></label>
+            <label data-info="separation">Planned last day of service <input data-path="WHO.separation" data-kind="date" type="date"></label>
+            <label data-info="pension_start" class="early-only">Start the pension <span class="unit">leaving before <span class="nra">62</span>, the normal retirement age</span>
+              <select data-path="WHO.pension_start" data-kind="choice">
+                <option value="deferred">At 62, in full</option>
+                <option value="at_separation">On leaving, reduced</option>
+                <option value="best">Whichever is better, chosen by the planner</option></select></label>
+            <label data-info="net_salary">Net salary a year <input data-path="WHO.net_salary" data-kind="money" inputmode="decimal"></label>
+            <label data-info="optional_pct">Optional contribution <span class="unit">% of salary, 0 to 6</span>
+              <input data-path="WHO.optional_pct" data-kind="number" inputmode="decimal" value="6"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend data-info="cash_balance"><span class="who-your">Your</span> cash balance</legend>
+          <p class="hint">From the latest Net Plan statement, its Cash Balance Component.</p>
+          <div class="fields">
+            <label data-info="statement_date">Statement date <input data-path="WHO.statement_date" data-kind="date" type="date"></label>
+            <label data-info="cb_bank">Bank contributions <input data-path="WHO.cash_balance.bank" data-kind="money" inputmode="decimal"></label>
+            <label data-info="cb_mandatory">Mandatory contributions <input data-path="WHO.cash_balance.mandatory" data-kind="money" inputmode="decimal"></label>
+            <label data-info="cb_optional">Optional contributions <input data-path="WHO.cash_balance.optional" data-kind="money" inputmode="decimal"></label>
+            <label data-info="cb_additional">Additional contributions <input data-path="WHO.cash_balance.additional" data-kind="money" inputmode="decimal" value="0"></label>
+            <label data-info="cb_earnings">Total earnings <input data-path="WHO.cash_balance.earnings" data-kind="money" inputmode="decimal"></label>
+            <label data-info="annuity_share">Share turned into an annuity <span class="unit">% at separation</span>
+              <input data-path="WHO.annuity_share" data-kind="number" inputmode="decimal" value="0"></label>
+            <label data-info="survivor" class="spouse-only">Pension for a surviving spouse <select data-path="WHO.survivor" data-kind="choice">
+              <option value="basic">Basic</option><option value="full">Full</option><option value="lump_sum">Lump sum</option></select></label>
+          </div>
+          <div class="elections-box" data-problem="WHO.elections">
+            <h3 data-info="elections">How it is invested <span class="unit">% in each Net Plan option, adding up to 100</span></h3>
+            <div class="elections" data-who="WHO"></div>
+            <p class="elections-total small">Total <output class="total">0</output>%</p>
+          </div>
+        </fieldset>
+      </template>
+
       <section id="results" hidden aria-live="polite">
         <h2>Your plan</h2>
         <p class="small" id="dollars">All amounts in today's dollars.</p>
         <div class="tiles" id="tiles"></div>
+
+        <section id="compare-wrap" hidden>
+          <h3>Leaving the Bank earlier or later</h3>
+          <p class="small">The same plan with only the last day of service changed<span id="compare-who"></span>.
+            Working longer nearly always allows more: this shows by how much.</p>
+          <div class="table-wrap"><table id="compare-table"></table></div>
+        </section>
 
         <figure class="chart" id="chart-income">
           <figcaption>Where the money comes from each year</figcaption>
@@ -221,6 +263,7 @@
     </div>
   </footer>
   <div class="tooltip" id="tooltip" role="status" hidden></div>
+  <div class="info-pop" id="info-pop" role="tooltip" hidden></div>
   <script type="module" src="planner.js"></script>
 </body>
 </html>

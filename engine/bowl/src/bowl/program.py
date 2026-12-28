@@ -87,6 +87,12 @@ class LoopState:
     st_last: dict = field(default_factory=dict)
 
 
+# As Owl's plan.py: the HiGHS statuses that give no verdict on an LP, and how to ask again.
+_HIGHS_LP_NO_VERDICT = ("kNotset", "kSolveError", "kUnknown", "kPresolveError", "kPostsolveError",
+                        "kUnboundedOrInfeasible")
+_HIGHS_LP_FALLBACK = {"solver": "ipm", "presolve": "off"}
+
+
 def _highs(c, lb, ub, row_lb, row_ub, a_start, a_index, a_value, integrality, opt: Options, warm=None):
     """One HiGHS solve. Mirrors Owl's Plan._run_highs, which is a method and cannot be imported."""
     import highspy
@@ -120,6 +126,18 @@ def _highs(c, lb, ub, row_lb, row_ub, a_start, a_index, a_value, integrality, op
         # elastic model needs no slack, and the same model solves with presolve and symmetry
         # detection off. Ask again that way, from scratch, before believing it (PLAN.org Q26).
         h, ms = attempt(plain=True)
+    no_verdict = tuple(getattr(highspy.HighsModelStatus, name) for name in _HIGHS_LP_NO_VERDICT)
+    if not np.any(integrality > 0) and ms in no_verdict \
+            and h.getInfoValue("primal_solution_status")[1] != highspy.kSolutionStatusFeasible:
+        # As Owl's _run_highs (Owl #226): an LP that ends without a verdict and without a feasible
+        # point is solved again with the interior-point method, presolve off. HiGHS 1.16 stops at once
+        # on a sound LP given the last round's plan as a start ("Not Set"), where 1.13.1 solves it;
+        # the loop then kept its first round, taxes not fed back, as the plan (PLAN.org, 2026-12-28).
+        h.clearSolver()
+        for option, value in _HIGHS_LP_FALLBACK.items():
+            h.setOptionValue(option, value)
+        h.run()
+        ms = h.getModelStatus()
     _, pstatus = h.getInfoValue("primal_solution_status")
     ok = ms in (highspy.HighsModelStatus.kOptimal, highspy.HighsModelStatus.kObjectiveBound) \
         or pstatus == highspy.kSolutionStatusFeasible
@@ -1574,11 +1592,12 @@ def solve(pr: Projection, rules: Rules | None = None, defaults: Defaults | None 
 
 def pension_start_choices(p, rules) -> list[tuple[str, object]]:
     """The candidate pension start dates for a Bank staff member whose start is "best": the day after
-    separation, then each birthday up to the normal retirement age. Deferring past 62 gains nothing,
+    separation, then each birthday up to the normal retirement age (62, or 65 for a participant from
+    2015-12-31). Deferring past it gains nothing,
     the deferred pension not being indexed."""
     from .dates import add_years, years_between
     b = p.bank
-    normal = add_years(p.dob, rules.db["normal_age"])
+    normal = add_years(p.dob, rules.normal_age(b.plan_entry))
     out = [("at separation", "at_separation")]
     age = int(years_between(p.dob, b.separation)) + 1
     while True:

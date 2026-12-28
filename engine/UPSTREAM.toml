@@ -1,21 +1,21 @@
 # Where engine/ came from. Written by bowl's export (tools/export_wbowl.py); do not edit.
 exported = 2026-12-28
-bowl     = "c9fe1162de44"
+bowl     = "6bb3460b841c"
 owl      = { version = "2026.11.24", commit = "3220bc1587c6" }
 
 [sha256]
 "bowl/spec/defaults.toml" = "ed404d124c0977b994d2b8ff1e4284d103e328984cff69aa29e70a1d9251b4a0"
-"bowl/spec/netplan-rules.toml" = "96ae264084ffbae259ce435968473118ccb309b620a0846836b71d568d74fbbe"
+"bowl/spec/netplan-rules.toml" = "2d2a23301e9eb3aa59a0067fa1adcea804ea17b980daa27c76a260ce1f0eca58"
 "bowl/src/bowl/__init__.py" = "d60bc728e0a97117b471858efdec42cdfcf10ab35d394057acd5b7b800d01b54"
 "bowl/src/bowl/calendar.py" = "74b3ddb405e4b1ec80e4734bd0fe1404490ce79d910f526f7c4615373810b81a"
-"bowl/src/bowl/clientfile.py" = "58a2fb567bc15ad51d6c76c1a642eecdbc802177172ff4a834aee8af5b746adc"
+"bowl/src/bowl/clientfile.py" = "1f11c9db718f337becaa8ad98d1924ccaa56b0786a1c8603baf6c66cc6970242"
 "bowl/src/bowl/dates.py" = "81add4e1271b85ec7fd303f97d54aac3c3cad6bcf8b95383b3b9de7dd0d01de7"
 "bowl/src/bowl/evaluate.py" = "31b5e49804dddcac8db0de1bb0ee873e3a1fa045643fbe53114ba1bf4466f334"
-"bowl/src/bowl/lite.py" = "1ec3beeabeeb96a33cef1e635eb6aec7e8bc48e423b64718e796a43b2a9bb2cd"
-"bowl/src/bowl/program.py" = "beebb5fd0816d1c548d08e10b199c90244969fc2e03a40bccfab28d733a39d75"
-"bowl/src/bowl/projection.py" = "5d6860dc304b70967510c26ec2ef9e87be6bde6c7667f4704c12ed2f7e82b99a"
+"bowl/src/bowl/lite.py" = "df51e31f7f59a14bcab7184cd1b87b5a63a7b161cfec5704e13ce561f8ba4767"
+"bowl/src/bowl/program.py" = "3f08754bbde3c4f7c2728b17c75a1e0fb61f4e6af79a98465a42f06573e988fa"
+"bowl/src/bowl/projection.py" = "ea3932d725a1f9dcd74d637b9c5e315f5f01b9721f6ef2cdcc6983e15e0ba366"
 "bowl/src/bowl/reportfile.py" = "c6c482c98b12784f330b953721d1d2cfd750e98b51a28ee87e2c02771e8b362f"
-"bowl/src/bowl/rules.py" = "7ed2c2e14fb166f77124f566794a01cf6f63e1fe3fe603e7222ec5daa1d4ca7f"
+"bowl/src/bowl/rules.py" = "145dea7257f308bd551e9f048a17a1ea0f731cd06271b42fbbc2a3bcd877de0e"
 "bowl/src/bowl/scenarios.py" = "91f7d6f69a80bb1c2373a2732fb53410ce907b926dba647bbe16c1af4b3ef9cc"
 "bowl/src/bowl/taxes.py" = "13619bff8a254c188dfce6171a6fe60dba8d624f1edd9bb6729640bef9c125d3"
 "owlplanner/__init__.py" = "f19a216f533f03189ad55ea6ccfa486f296ebffef6ab62c886cb24a89f72d3ba"

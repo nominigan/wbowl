@@ -36,3 +36,23 @@ def test_no_outside_imports():
     check.run(HOUSEHOLDS[0])
     heavy = {"matplotlib", "plotly", "pydantic", "openpyxl", "scipy", "seaborn"}
     assert heavy.isdisjoint(m.split(".")[0] for m in sys.modules)
+
+
+def test_the_page_offers_the_engines_index_options():
+    """site/planner/info.js lists the cash-balance options by hand; they must be the engine's, in order."""
+    import re
+    from pathlib import Path
+
+    js = (Path(__file__).parents[1] / "site/planner/info.js").read_text()
+    block = js[js.index("export const INDEX_OPTIONS"):js.index("];", js.index("export const INDEX_OPTIONS"))]
+    ours = re.findall(r'^\s*\["([^"]+)",', block, re.M)
+    import wbowl
+
+    assert ours == wbowl.choices()["index_options"]
+
+
+def test_the_normal_retirement_age_comes_from_the_rules():
+    """62 for participants before 2015-12-31, 65 from then on (Net Plan Brochure)."""
+    import wbowl
+
+    assert wbowl.choices()["normal_age"] == {"age": 62, "later_age": 65, "later_from": "2015-12-31"}

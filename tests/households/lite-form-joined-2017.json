@@ -1,0 +1,58 @@
+{
+ "version": 1,
+ "state": "VA",
+ "staff": {
+  "date_of_birth": "1970-02-20",
+  "sex": "M",
+  "plan_to_age": 93,
+  "status": "citizen",
+  "hire_date": "2017-09-05",
+  "separation": "2029-06-30",
+  "net_salary": 165000,
+  "optional_pct": 6,
+  "statement_date": "2026-11-30",
+  "cash_balance": {
+   "bank": 210000,
+   "mandatory": 105000,
+   "optional": 70000,
+   "additional": 0,
+   "earnings": 520000
+  },
+  "annuity_share": 25,
+  "survivor": "basic",
+  "ss_pia": 900,
+  "ss_claim_age": 67,
+  "elections": [
+   {
+    "option": "S&P 500",
+    "percent": 100
+   }
+  ],
+  "pension_start": "best"
+ },
+ "spouse": null,
+ "accounts": [
+  {
+   "type": "taxable",
+   "owner": "staff",
+   "balance": 120000,
+   "cost_basis": 100000,
+   "stocks_pct": 70
+  },
+  {
+   "type": "ira",
+   "owner": "staff",
+   "balance": 60000,
+   "stocks_pct": 70
+  }
+ ],
+ "spending": {
+  "annual": 95000,
+  "survivor_share": 60
+ },
+ "goal": {
+  "objective": "max_spending",
+  "legacy": 0
+ },
+ "roth_conversions": true
+}

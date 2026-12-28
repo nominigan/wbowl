@@ -61,6 +61,13 @@ class Rules:
     def contributions(self) -> dict:
         return self.raw["contributions"]
 
+    def normal_age(self, plan_entry: date) -> int:
+        """The Normal Retirement Age: 62 for a participant before 2015-12-31, 65 from that day on."""
+        later = self.db.get("normal_age_later")
+        if later and plan_entry >= later["from_plan_entry"]:
+            return int(later["age"])
+        return int(self.db["normal_age"])
+
     def check_pension_age(self, age: float) -> None:
         lo, hi = self.db["min_pension_age"], self.db["max_pension_age"]
         if age < lo or age >= hi + 1:

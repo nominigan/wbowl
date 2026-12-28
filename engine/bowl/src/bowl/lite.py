@@ -27,17 +27,25 @@ and here. See WBOWL.org ("Lite version: inputs").
                  "optional_pct": 6, "statement_date": "2026-11-30",
                  "cash_balance": {"bank": 260000, "mandatory": 130000, "optional": 90000,
                                   "additional": 0, "earnings": 870000},
-                 "sp500_pct": 60, "annuity_share": 0, "survivor": "basic",
-                 "ss_pia": 1800, "ss_claim_age": 67},
+                 "elections": [{"option": "S&P 500", "percent": 60},
+                               {"option": "Real-3%", "percent": 40}],
+                 "annuity_share": 0, "survivor": "basic",
+                 "ss_pia": 0, "ss_claim_age": 67},
       "spouse": {"date_of_birth": "1964-09-03", "sex": "M", "plan_to_age": 92, "status": "citizen",
-                 "ss_pia": 2600, "ss_claim_age": 70},            # or null; "green_card" with status "g4"
+                 "ss_pia": 1500, "ss_claim_age": 70,
+                 "bank_staff": false},          # true: the same Bank fields as "staff"
+                                                # or null; "green_card" with status "g4"
       "accounts": [{"type": "taxable", "owner": "spouse", "balance": 250000, "cost_basis": 180000,
                     "stocks_pct": 60}, ...],
       "spending": {"annual": 150000, "survivor_share": 60},
       "goal": {"objective": "max_spending", "legacy": 300000},
               # or {"objective": "max_legacy", "spending_level": 150000}
-      "roth_conversions": true
+      "roth_conversions": true,
+      "choose": {"ss_claim_age": false}    # optional: let the planner choose
     }
+
+The elections name the Net Plan's index options (the defaults file lists them) and add up to 100.
+An older form gave only "sp500_pct", the rest in Real-3%; it is still read.
 
 Without the Bank calculator's estimates the pension follows from the plan rules, and all of it is
 taxed: a little cautious, since part of a pension is tax-free for a while.
@@ -47,6 +55,8 @@ from __future__ import annotations
 
 from datetime import date
 
+from .rules import Defaults
+
 VERSION = 1
 STAFF, SPOUSE = "Staff", "Spouse"          # the people's keys in the household file
 STATUSES = ("citizen", "resident", "g4")
@@ -55,6 +65,8 @@ SURVIVOR = ("basic", "full", "lump_sum")
 ACCOUNT_TYPES = ("taxable", "ira", "roth")
 OBJECTIVES = ("max_spending", "max_legacy")
 CASH_BALANCE_LINES = ("bank", "mandatory", "optional", "additional", "earnings")
+CHOICES = ("ss_claim_age",)                         # what "choose" may ask the planner to settle
+PENSION_STARTS = ("deferred", "at_separation", "best")  # deferred: at the normal age (62, or 65 from 2015-12-31)
 
 
 class LiteError(ValueError):
@@ -125,6 +137,64 @@ def _person(c: _Check, d: dict, path: str) -> dict:
     return p
 
 
+def index_options() -> list[str]:
+    """The Net Plan's index options, in the defaults file's order."""
+    return list(Defaults.load().a["index_options"])
+
+
+def _elections(c: _Check, d: dict, path: str, options: list[str]) -> list[dict]:
+    given = d.get("elections")
+    if given is None:                                   # the older form: a share in the S&P 500
+        sp500 = c.num(d, "sp500_pct", f"{path}.sp500_pct", 0, 100, default=60, required=False) or 0
+        given = [{"option": "S&P 500", "percent": sp500}, {"option": "Real-3%", "percent": 100 - sp500}]
+    out = []
+    if not isinstance(given, list):
+        c.fail(f"{path}.elections", "must be a list of options and percentages")
+        return out
+    for i, e in enumerate(given):
+        epath = f"{path}.elections[{i}]"
+        opt = c.pick(e, "option", f"{epath}.option", options)
+        pct = c.num(e, "percent", f"{epath}.percent", 0, 100, default=0, required=False)
+        if opt and pct:
+            out.append({"option": opt, "percent": pct})
+    total = sum(e["percent"] for e in out if isinstance(e["percent"], (int, float)))
+    if abs(total - 100) > 1e-6:
+        c.fail(f"{path}.elections", f"must add up to 100%; they add up to {total:g}%")
+    return out
+
+
+def _bank(c: _Check, d: dict, path: str, today: date, options: list[str]) -> tuple[dict, date]:
+    """The [bank] block of one Bank staff member, and the date of their statement."""
+    statement = c.day(d, "statement_date", f"{path}.statement_date", required=False) or today
+    cb_in = c.get(d, "cash_balance", f"{path}.cash_balance", {}) or {}
+    cb = {k: c.num(cb_in, k, f"{path}.cash_balance.{k}", lo=0 if k != "earnings" else None,
+                   default=0, required=False) for k in CASH_BALANCE_LINES}
+    hire = c.day(d, "hire_date", f"{path}.hire_date")
+    separation = c.day(d, "separation", f"{path}.separation")
+    if hire and separation and separation <= hire:
+        c.fail(f"{path}.separation", "must be after the hire date")
+    if hire and hire > today:
+        c.fail(f"{path}.hire_date", "must be in the past")
+    bank = {
+        "plan": "net",
+        "hire_date": hire,
+        "plan_entry": hire,
+        "separation": separation,
+        "net_salary": c.num(d, "net_salary", f"{path}.net_salary", 0),
+        "net_salary_as_of": statement,
+        "optional_pct": c.num(d, "optional_pct", f"{path}.optional_pct", 0, 6, default=0, required=False),
+        "cash_balance": {"as_of": statement, **cb, "elections": _elections(c, d, path, options),
+                         "annuity_share": c.num(d, "annuity_share", f"{path}.annuity_share", 0, 100, default=0,
+                                                required=False),
+                         "lump_sum": "at_separation"},
+        "pension": {"start": c.pick(d, "pension_start", f"{path}.pension_start", PENSION_STARTS,
+                                    default="deferred", required=False),
+                    "survivor": c.pick(d, "survivor", f"{path}.survivor", SURVIVOR, default="basic",
+                                       required=False)},
+    }
+    return bank, statement
+
+
 def to_household(lite: dict, today: date | None = None) -> dict:
     """The raw household-file dict for a lite household. Raises LiteError listing every problem."""
     c = _Check()
@@ -137,40 +207,16 @@ def to_household(lite: dict, today: date | None = None) -> dict:
     if state is not None and not (isinstance(state, str) and len(state) == 2):
         c.fail("state", "must be a two-letter state code")
 
+    options = index_options()
     s = lite.get("staff") or {}
     staff = _person(c, s, "staff")
-    statement = c.day(s, "statement_date", "staff.statement_date", required=False) or today
-    cb_in = c.get(s, "cash_balance", "staff.cash_balance", {}) or {}
-    cb = {k: c.num(cb_in, k, f"staff.cash_balance.{k}", lo=0 if k != "earnings" else None,
-                   default=0, required=False) for k in CASH_BALANCE_LINES}
-    sp500 = c.num(s, "sp500_pct", "staff.sp500_pct", 0, 100, default=60, required=False)
-    elections = [e for e in ({"option": "S&P 500", "percent": sp500},
-                             {"option": "Real-3%", "percent": 100 - (sp500 or 0)}) if e["percent"]]
-    hire = c.day(s, "hire_date", "staff.hire_date")
-    separation = c.day(s, "separation", "staff.separation")
-    if hire and separation and separation <= hire:
-        c.fail("staff.separation", "must be after the hire date")
-    if hire and hire > today:
-        c.fail("staff.hire_date", "must be in the past")
-    staff["bank"] = {
-        "plan": "net",
-        "hire_date": hire,
-        "plan_entry": hire,
-        "separation": separation,
-        "net_salary": c.num(s, "net_salary", "staff.net_salary", 0),
-        "net_salary_as_of": statement,
-        "optional_pct": c.num(s, "optional_pct", "staff.optional_pct", 0, 6, default=0, required=False),
-        "cash_balance": {"as_of": statement, **cb, "elections": elections,
-                         "annuity_share": c.num(s, "annuity_share", "staff.annuity_share", 0, 100, default=0,
-                                                required=False),
-                         "lump_sum": "at_separation"},
-        "pension": {"start": "deferred",
-                    "survivor": c.pick(s, "survivor", "staff.survivor", SURVIVOR, default="basic",
-                                       required=False)},
-    }
+    staff["bank"], statement = _bank(c, s, "staff", today, options)
     people = {STAFF: staff}
-    if lite.get("spouse"):
-        people[SPOUSE] = _person(c, lite["spouse"], "spouse")
+    sp = lite.get("spouse")
+    if sp:
+        people[SPOUSE] = _person(c, sp, "spouse")
+        if sp.get("bank_staff"):
+            people[SPOUSE]["bank"], _ = _bank(c, sp, "spouse", today, options)
 
     accounts = []
     for i, a in enumerate(lite.get("accounts") or []):
@@ -191,10 +237,10 @@ def to_household(lite: dict, today: date | None = None) -> dict:
             acc["cost_basis"] = c.num(a, "cost_basis", f"{path}.cost_basis", 0, default=balance, required=False)
         accounts.append(acc)
 
-    sp = lite.get("spending") or {}
-    spending = {"working_years": c.num(sp, "annual", "spending.annual", 0),
+    spend = lite.get("spending") or {}
+    spending = {"working_years": c.num(spend, "annual", "spending.annual", 0),
                 "shape": "flat",
-                "survivor_share": c.num(sp, "survivor_share", "spending.survivor_share", 0, 100, default=60,
+                "survivor_share": c.num(spend, "survivor_share", "spending.survivor_share", 0, 100, default=60,
                                         required=False)}
     g = lite.get("goal") or {}
     objective = c.pick(g, "objective", "goal.objective", OBJECTIVES)
@@ -203,6 +249,21 @@ def to_household(lite: dict, today: date | None = None) -> dict:
         goal["legacy"] = c.num(g, "legacy", "goal.legacy", 0, default=0, required=False)
     elif objective == "max_legacy":
         goal["spending_level"] = c.num(g, "spending_level", "goal.spending_level", 0)
+
+    # What the planner may choose instead of taking the figures as entered (decided 2026-12-28): the
+    # Social Security claiming ages (binaries in the program, one per combination of ages). The pension
+    # start is each Bank staff member's own field ("best": one solve per candidate date).
+    choose = c.get(lite, "choose", "choose", {}, required=False) or {}
+    if not isinstance(choose, dict):
+        c.fail("choose", "must be a table of choices")
+        choose = {}
+    for key in choose:
+        if key not in CHOICES:
+            c.fail(f"choose.{key}", f"is not something the planner can choose; it can choose {', '.join(CHOICES)}")
+    if choose.get("ss_claim_age"):
+        for person in people.values():
+            if person["social_security"]["pia"]:
+                person["social_security"]["claim_age"] = "best"
 
     if c.problems:
         raise LiteError(c.problems)

@@ -858,7 +858,7 @@ def pension_start_date(p: Person, rules: Rules) -> date:
     if b.pension_start == "at_separation":
         return nxt
     if b.pension_start in ("deferred", "best"):     # "best" is resolved by the solver; deferred until then
-        return max(nxt, add_years(p.dob, rules.db["normal_age"]))
+        return max(nxt, add_years(p.dob, rules.normal_age(b.plan_entry)))
     return max(nxt, b.pension_start)
 
 

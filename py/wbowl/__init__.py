@@ -56,7 +56,19 @@ def choices() -> dict:
 
     states = valid_states() if callable(valid_states) else valid_states
     return plain({"lite_version": lite.VERSION, "states": sorted(states), "statuses": lite.STATUSES,
-                  "survivor": lite.SURVIVOR, "objectives": lite.OBJECTIVES, "versions": engine_versions()})
+                  "survivor": lite.SURVIVOR, "objectives": lite.OBJECTIVES,
+                  "index_options": lite.index_options(), "normal_age": normal_age(),
+                  "versions": engine_versions()})
+
+
+def normal_age() -> dict:
+    """The Net Plan's Normal Retirement Age by date of joining the plan, from the engine's rules."""
+    from bowl.rules import Rules
+
+    db = Rules.load().db
+    later = db.get("normal_age_later") or {}
+    return {"age": db["normal_age"], "later_age": later.get("age", db["normal_age"]),
+            "later_from": later.get("from_plan_entry", "9999-12-31")}
 
 
 def _today(today) -> date | None:

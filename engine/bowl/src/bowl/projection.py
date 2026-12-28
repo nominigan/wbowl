@@ -197,7 +197,7 @@ def project_pension(p: Person, rules: Rules, increase: float, *, separation: dat
         finally:
             b.separation = saved
     age = years_between(p.dob, start)
-    early = max(0.0, db["normal_age"] - age)
+    early = max(0.0, rules.normal_age(b.plan_entry) - age)
     red = min(100.0, db["early_reduction_pct_per_year"] * early)
     return Pension(service_years=service, credited_years=credited, average_salary=avg, accrued=accrued,
                    start=start, age_at_start=age, reduction_pct=red, annual=accrued * (1 - red / 100))

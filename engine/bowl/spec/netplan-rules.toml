@@ -15,7 +15,10 @@ optional_max_pct  = 6.0
 accrual_pct       = 1.0
 max_years         = 35
 average_years     = 3            # highest consecutive three years (1,095 days)
-normal_age        = 62
+normal_age        = 62           # participants before 2015-12-31
+normal_age_later  = { from_plan_entry = 2015-12-31, age = 65 }   # brochure "What Happens If You Retire Early" and
+                                 # "What is the retirement age?"; AllSlides "Major changes approved by the Board in
+                                 # December 2015" (staff on board before 2015-12-31 keep 62). Decided 2026-12-28.
 early_reduction_pct_per_year = 3.0
 cola_age_plus_service = 50       # inflation protection once age + years of service reach this, in payment or deferred (brochure p.20)
 min_pension_age   = 50           # decided 2026-09-29

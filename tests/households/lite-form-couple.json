@@ -18,11 +18,20 @@
    "additional": 0,
    "earnings": 870000
   },
-  "sp500_pct": 60,
   "annuity_share": 0,
   "survivor": "basic",
   "ss_pia": 1800,
-  "ss_claim_age": 67
+  "ss_claim_age": 67,
+  "elections": [
+   {
+    "option": "S&P 500",
+    "percent": 60
+   },
+   {
+    "option": "Real-3%",
+    "percent": 40
+   }
+  ]
  },
  "spouse": {
   "date_of_birth": "1964-09-03",
